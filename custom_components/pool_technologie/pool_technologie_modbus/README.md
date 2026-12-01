@@ -69,7 +69,7 @@ Tous les registres sont des holding registers 16 bits **non signés** (FC03 en l
 
 Le registre 4208 range deux informations : le type de correcteur pH dans l'octet de poids fort (0 acide, 1 basique) et sa concentration dans l'octet de poids faible (SERENE DUO, issue #15). `ph_corrector_concentration` ne lit que l'octet de poids faible. Pour l'écrire, `async_write()` relit d'abord le registre et garde l'octet de poids fort ; si cette lecture échoue, rien n'est écrit. Avec un correcteur acide, la lecture et le mot écrit sont les mêmes qu'avant.
 
-Le mode boost s'active en écrivant la durée (1440 min) puis le drapeau (256), et s'arrête en remettant la durée à 0 : le drapeau retombe alors à 0 de lui-même (observé sur un Just Salt Pro). Seule la durée est relue après une écriture. L'état du boost (`boost_active`) exige des minutes restantes **et** le drapeau levé : en pause (drapeau à 0), les minutes restantes sont gardées (observé sur un SERENE S4 DUO, issue #15). Tant que le drapeau n'est pas lu, seules les minutes comptent.
+Le mode boost s'active en écrivant la durée (1440 min) puis le drapeau (256), et s'arrête en remettant la durée à 0 : le drapeau retombe alors à 0 de lui-même (observé sur un Just Salt Pro). Seule la durée est relue après une écriture. L'état du boost (`boost_active`) exige des minutes restantes **et** le drapeau levé : en pause (drapeau à 0), les minutes restantes sont gardées (observé sur un SERENE DUO, issue #15). Tant que le drapeau n'est pas lu, seules les minutes comptent.
 
 ## Statut par modèle
 
