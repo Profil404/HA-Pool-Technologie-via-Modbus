@@ -45,6 +45,9 @@ async def test_user_flow(hass: HomeAssistant, fake_modbus: FakeModbus) -> None:
     assert result["title"] == "Poolsquad UV"
     # Mêmes clés qu'avant la migration.
     assert result["data"] == USER_INPUT
+    # Version 1.2 d'emblée : rien à migrer (identifiants des capteurs préfixés).
+    entry = result["result"]
+    assert (entry.version, entry.minor_version) == (1, 2)
     # La sonde de validation a lu l'appareil, puis rendu la connexion.
     validation = fake_modbus.connections[0]
     assert [(e.address, e.count) for e in validation.for_unit(1).read_events] == [(260, 1)]

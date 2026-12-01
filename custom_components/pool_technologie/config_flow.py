@@ -32,6 +32,10 @@ async def _async_validate(hass, host, port, unit_id):
 
 
 class PoolTechnologieConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    VERSION = 1
+    # 1.2 : identifiants des capteurs préfixés par l'entrée (async_migrate_entry).
+    MINOR_VERSION = 2
+
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input is not None:

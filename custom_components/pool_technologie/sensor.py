@@ -36,7 +36,10 @@ class PoolSensor(PoolTechnologieEntity, RestoreSensor):
         self._attr_translation_key = config["translation_key"]
         self._attr_icon = config.get("icon", "mdi:water")
         self._attr_native_unit_of_measurement = coordinator.device.field(config["field"]).unit or ""
-        self._attr_unique_id = config["unique_id"]
+        # Préfixé par l'entrée, comme les autres plateformes : sans lui, les
+        # capteurs d'un second électrolyseur étaient ignorés (identifiants en
+        # double). Les anciens identifiants sont migrés par async_migrate_entry.
+        self._attr_unique_id = f"{coordinator.config_entry.entry_id}_{config['unique_id']}"
         # Ne s'applique qu'à la première création de l'entité : une entité déjà
         # présente chez l'utilisateur garde son état activé/désactivé actuel.
         self._attr_entity_registry_enabled_default = enabled_default
