@@ -498,3 +498,25 @@ async def test_minimum_saved_interval_is_kept(
 
     assert entry.runtime_data.update_interval == timedelta(seconds=1)
     assert "Intervalle de rafraîchissement invalide" not in caplog.text
+
+
+async def test_actual_production_follows_the_device(
+    hass: HomeAssistant,
+    fake_modbus: FakeModbus,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # Poolsquad UV, consigne 100 % : 100 volet ouvert, 20 volet fermé (issue #13),
+    # 0 cellule arrêtée ; une lecture hors plage garde la dernière valeur.
+    entity_id = "sensor.poolsquad_uv_actual_production"
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert (state := hass.states.get(entity_id)) is not None
+    assert state.state == "100"
+
+    for raw, shown in ((20, "20"), (0, "0"), (500, "0"), (125, "125")):
+        fake_modbus.holding[770] = raw
+        await next_cycle(hass, freezer)
+        assert (state := hass.states.get(entity_id)) is not None
+        assert state.state == shown, raw

@@ -65,6 +65,12 @@ SENSORS = [
         "icon": "mdi:cog",
     },
     {
+        "translation_key": "production_reelle",
+        "unique_id": "production_reelle",
+        "field": "actual_production",
+        "icon": "mdi:gauge",
+    },
+    {
         "translation_key": "tension_cellule",
         "unique_id": "tension_cellule",
         "field": "cell_voltage",
