@@ -1,6 +1,7 @@
 {
   "domain": "pool_technologie",
   "name": "Pool Technologie",
+  "categories": ["water.pools_spas"],
   "codeowners": ["@profil404"],
   "config_flow": true,
   "dependencies": ["modbus"],
