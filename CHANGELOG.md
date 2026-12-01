@@ -2,6 +2,7 @@
 
 ### 🐛 Correctifs
 - **Température de l'eau et puissance cellule dans une autre unité** : en choisissant °F (ou kW) dans les réglages de l'entité, la valeur n'était pas convertie : 24,5 °C s'affichait « 24,5 °F ». Elle l'est maintenant. L'historique enregistré avant la mise à jour garde les anciennes valeurs. Merci @chpego.
+- **Concentration correcteur pH avec un correcteur basique** : le registre 4208 contient aussi le type de correcteur (acide ou basique). Avec un correcteur basique, la concentration n'était pas lue, et la modifier depuis Home Assistant repassait le correcteur en acide sans le signaler. L'intégration lit maintenant la concentration seule et garde le type de correcteur à l'écriture ; si l'appareil ne répond pas à la relecture qui précède, rien n'est écrit. Rien ne change avec un correcteur acide. Merci @boulaya66 et @chpego. (#15)
 - **Température en système impérial** : la température suit maintenant le système d'unités de Home Assistant, comme les autres intégrations. Une nouvelle installation en impérial l'affiche en °F ; une installation existante garde son unité actuelle, jusqu'à ce que vous choisissiez °F sur l'entité. Merci @chpego.
 
 ## pool_technologie – Version 261108

@@ -63,7 +63,11 @@ class Setpoints(Component):
     electrolysis_setpoint = register(
         4168, valid=(10, 100), unit="%", writable=True, rounding="truncate"
     )
-    ph_corrector_concentration = register(4208, valid=(5, 50), unit="%", writable=True)
+    # 4208 range deux informations : le type de correcteur dans l'octet de poids
+    # fort (0 acide, 1 basique) et sa concentration dans l'octet de poids faible
+    # (SERENE DUO, issue #15). Seule la concentration est lue et écrite ; une
+    # écriture relit le registre pour garder le type.
+    ph_corrector_concentration = register(4208, valid=(5, 50), unit="%", writable=True, mask=0x00FF)
     pool_volume = register(4111, valid=(1, 250), unit="m³", writable=True)
 
 

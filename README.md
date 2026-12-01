@@ -25,7 +25,7 @@ Cette intégration permet de suivre et contrôler facilement les principaux para
 | Ratio UV | Capteur (diagnostic) | 2050 | % | Part de fonctionnement du traitement UV — non disponible sur tous les modèles, voir [Compatibilité par modèle](#compatibilité-par-modèle) |
 | Heures de fonctionnement | Capteur (diagnostic) | 4463 | h | Heures de fonctionnement cumulées de la cellule — non disponible sur tous les modèles, voir [Compatibilité par modèle](#compatibilité-par-modèle) |
 | Consigne pH | Réglage éditable | 4207 | pH | Valeur cible de régulation du pH |
-| Concentration correcteur pH | Réglage éditable | 4208 | % | Concentration du produit correcteur de pH utilisé pour le dosage |
+| Concentration correcteur pH | Réglage éditable | 4208 | % | Concentration du produit correcteur de pH utilisé pour le dosage (octet de poids faible ; l'octet de poids fort indique le type de correcteur, conservé à l'écriture) |
 | Consigne ORP | Réglage éditable | 4235 | mV | Valeur cible de régulation de l'ORP |
 | Consigne électrolyse | Réglage éditable | 4168 | % | Niveau de production de l'électrolyse en régulation manuelle |
 | Réglage taille du bassin | Réglage éditable | 4111 | m³ | Modifie le volume du bassin configuré sur l'appareil |

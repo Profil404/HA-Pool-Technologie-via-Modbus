@@ -50,7 +50,10 @@ ORIGINAL = {
     "ph_setpoint": lambda raw: number_v261029(round(raw * 0.000390625, 2), 6.0, 8.5),
     "orp_setpoint": lambda raw: number_v261029(int(raw), 400, 900),
     "electrolysis_setpoint": lambda raw: number_v261029(int(raw), 10, 100),
-    "ph_corrector_concentration": lambda raw: number_v261029(round(raw, 1), 5, 50),
+    # Octet de poids faible seulement : l'octet de poids fort est le type de
+    # correcteur (issue #15). Identique à l'origine pour un correcteur acide
+    # (octet fort à 0), voir test_ph_corrector_concentration_acid_unchanged.
+    "ph_corrector_concentration": lambda raw: number_v261029(round(raw & 0xFF, 1), 5, 50),
     "pool_volume": lambda raw: number_v261029(int(round(raw)), 1, 250),
     "cell_inversion_interval": lambda raw: number_v261029(int(round(raw)), 1, 24),
     "boost_remaining": lambda raw: raw,
@@ -125,7 +128,8 @@ def test_registers_are_unsigned() -> None:
 def test_to_raw_matches_original(mock_modbus_unit, name: str, value: float, raw: int) -> None:
     field = PoolTechnologieDevice(mock_modbus_unit).field(name)
     assert field.to_raw(value) == raw
-    assert field.encode(value) == [raw]
+    if not field.partial:  # un champ partiel s'écrit fusionné, voir merge()
+        assert field.encode(value) == [raw]
 
 
 def test_to_raw_rejects_out_of_range_words() -> None:
@@ -135,6 +139,50 @@ def test_to_raw_rejects_out_of_range_words() -> None:
         field.to_raw(70000)
     with pytest.raises(ValueError):
         field.to_raw(-1)
+
+
+def test_ph_corrector_concentration_acid_unchanged(mock_modbus_unit) -> None:
+    # Correcteur acide (octet fort à 0) : même lecture qu'avant, valeur par valeur.
+    field = PoolTechnologieDevice(mock_modbus_unit).field("ph_corrector_concentration")
+    for raw in range(0x100):
+        expected = number_v261029(round(raw, 1), 5, 50)
+        got = field.decode([raw])
+        assert got == expected and type(got) is type(expected), (raw, got, expected)
+
+
+@pytest.mark.parametrize(
+    ("raw", "value"),
+    [
+        (15, 15),  # acide, 15 %
+        (0x010F, 15),  # basique, 15 %
+        (0x0132, 50),  # basique, 50 %
+        (0x0104, None),  # basique, 4 % : hors plage
+        (0x0137, None),  # basique, 55 % : hors plage, bornes inchangées
+    ],
+)
+def test_ph_corrector_concentration_reads_the_low_byte(
+    mock_modbus_unit, raw: int, value: float | None
+) -> None:
+    field = PoolTechnologieDevice(mock_modbus_unit).field("ph_corrector_concentration")
+    assert field.decode([raw]) == value
+
+
+def test_partial_field_merge_and_bounds() -> None:
+    field = register(4208, valid=(5, 50), writable=True, mask=0x00FF)
+    field.name = "ph_corrector_concentration"
+    assert field.partial
+    assert field.merge(0x010F, field.to_raw(20)) == 0x0114
+    assert field.merge(0x000F, field.to_raw(20)) == 20
+    with pytest.raises(ValueError, match="hors de 0-255"):
+        field.to_raw(256)
+    with pytest.raises(ValueError, match="champ partiel"):
+        field.encode(20)
+    high = register(4208, mask=0xFF00)
+    assert high.decode([0x0114]) == 1
+    assert high.merge(0x0114, 0) == 0x0014
+    for bad in (0, 0x10000, 0x0F0F):  # vide, trop large, troué
+        with pytest.raises(ValueError, match="bits contigus"):
+            register(4208, mask=bad)
 
 
 def test_ph_setpoint_scale_is_one_over_2560() -> None:

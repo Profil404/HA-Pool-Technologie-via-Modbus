@@ -312,9 +312,86 @@ async def test_ph_setpoint_accepts_one_lsb_difference(
 async def test_write_failure_propagates(
     device: PoolTechnologieDevice, unit: MockModbusUnit
 ) -> None:
-    unit.fail_write(4208, ModbusConnectionError("liaison coupée"))
+    unit.fail_write(4168, ModbusConnectionError("liaison coupée"))
     with pytest.raises(ModbusConnectionError):
+        await device.async_write("electrolysis_setpoint", 20)
+    assert unit.read_events == []
+
+
+# 4208 : type de correcteur dans l'octet de poids fort (0 acide, 1 basique),
+# concentration dans l'octet de poids faible (issue #15).
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (15, 20),  # acide : même mot écrit qu'avant le correctif
+        (0x010F, 0x0114),  # basique : le type est gardé
+    ],
+)
+async def test_ph_corrector_concentration_keeps_the_corrector_type(
+    device: PoolTechnologieDevice, unit: MockModbusUnit, before: int, after: int
+) -> None:
+    unit.holding[4208] = before
+    writes: list[WriteEvent] = []
+    unit.on_write(writes.append)
+    await device.async_write("ph_corrector_concentration", 20)
+
+    # Relu juste avant l'écriture, puis relu pour confirmer.
+    assert unit.read_events == [ReadEvent("holding", 4208, 1)] * 2
+    assert writes == [WriteEvent("holding", 4208, [after], 0x06)]
+    assert unit.holding[4208] == after
+
+
+async def test_ph_corrector_concentration_reads_basic_corrector(
+    device: PoolTechnologieDevice, unit: MockModbusUnit
+) -> None:
+    unit.holding[4208] = 0x010F
+    device.select(["ph_corrector_concentration"])
+    await device.async_update()
+    assert device.values["ph_corrector_concentration"] == 15
+
+
+@pytest.mark.parametrize(
+    "error", [ModbusConnectionError("liaison coupée"), IllegalDataAddressError()]
+)
+async def test_ph_corrector_concentration_not_written_if_read_fails(
+    device: PoolTechnologieDevice, unit: MockModbusUnit, error: ModbusError
+) -> None:
+    unit.holding[4208] = 0x010F
+    unit.fail_read(4208, error)
+    writes: list[WriteEvent] = []
+    unit.on_write(writes.append)
+    with pytest.raises(type(error)):
         await device.async_write("ph_corrector_concentration", 20)
+    assert writes == []
+    assert unit.holding[4208] == 0x010F
+
+
+async def test_ph_corrector_concentration_not_confirmed(
+    device: PoolTechnologieDevice, unit: MockModbusUnit
+) -> None:
+    unit.holding[4208] = 0x010F
+    unit.on_write(lambda event: unit.holding.__setitem__(4208, 0x010F))
+    with pytest.raises(WriteNotConfirmedError) as err:
+        await device.async_write("ph_corrector_concentration", 20)
+    assert (err.value.expected, err.value.read) == (0x0114, 0x010F)
+
+
+async def test_read_only_partial_field_is_not_written(
+    device: PoolTechnologieDevice, unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(device.field("ph_corrector_concentration"), "writable", False)
+    with pytest.raises(AttributeError):
+        await device.async_write("ph_corrector_concentration", 20)
+    assert unit.read_events == []
+
+
+async def test_ph_corrector_concentration_out_of_byte_is_not_written(
+    device: PoolTechnologieDevice, unit: MockModbusUnit
+) -> None:
+    with pytest.raises(ValueError):
+        await device.async_write("ph_corrector_concentration", 300)
     assert unit.read_events == []
 
 

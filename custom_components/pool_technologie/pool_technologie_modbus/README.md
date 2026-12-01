@@ -49,7 +49,7 @@ await connection.close()
 | `Setpoints` | `ph_setpoint` | 4207 | pH (÷2560, 2 déc.) | 6,0 – 8,5 | oui, relecture à ±1 |
 | | `orp_setpoint` | 4235 | mV | 400 – 900 | oui (tronqué) |
 | | `electrolysis_setpoint` | 4168 | % | 10 – 100 | oui (tronqué) |
-| | `ph_corrector_concentration` | 4208 | % | 5 – 50 | oui |
+| | `ph_corrector_concentration` | 4208 (octet de poids faible) | % | 5 – 50 | oui, fusionné avec le registre relu |
 | | `pool_volume` | 4111 | m³ | 1 – 250 | oui |
 | `Controls` | `boost_remaining` | 4188 | min | — | oui |
 | | `boost_flag` | 4182 | — | — | oui |
@@ -65,6 +65,8 @@ await connection.close()
 Tous les registres sont des holding registers 16 bits **non signés** (FC03 en lecture, FC06 en écriture). Une valeur décodée vaut `round(brut × échelle, décimales)`, et sort en `None` hors de sa plage valide.
 
 `ReportedSetpoints` et `Setpoints` décrivent les mêmes registres sous deux angles : la valeur rapportée avec ses bornes physiques, et le réglage avec ses bornes de réglage. Choisis ensemble, ils ne coûtent qu'une requête par adresse.
+
+Le registre 4208 range deux informations : le type de correcteur pH dans l'octet de poids fort (0 acide, 1 basique) et sa concentration dans l'octet de poids faible (SERENE DUO, issue #15). `ph_corrector_concentration` ne lit que l'octet de poids faible. Pour l'écrire, `async_write()` relit d'abord le registre et garde l'octet de poids fort ; si cette lecture échoue, rien n'est écrit. Avec un correcteur acide, la lecture et le mot écrit sont les mêmes qu'avant.
 
 Le mode boost s'active en écrivant la durée (1440 min) puis le drapeau (256), et s'arrête en remettant la durée à 0 : le drapeau retombe alors à 0 de lui-même (observé sur un Just Salt Pro). Seule la durée est relue après une écriture. L'état du boost (`boost_active`) exige des minutes restantes **et** le drapeau levé : en pause (drapeau à 0), les minutes restantes sont gardées (observé sur un SERENE S4 DUO, issue #15). Tant que le drapeau n'est pas lu, seules les minutes comptent.
 
