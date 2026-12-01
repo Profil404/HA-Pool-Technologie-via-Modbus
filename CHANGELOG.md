@@ -5,6 +5,7 @@
 - **Modèle SERENE DUO** : nouveau choix dans l'assistant de configuration. Seules les entités confirmées sur ce modèle sont activées : pH, température, sel, taille du bassin, consigne pH et production réelle (lecture), concentration correcteur pH et mode boost. Les autres entités sont créées désactivées, à essayer ; l'heure d'inversion cellule (format différent sur ce modèle) et les ratios électrolyse et UV ne sont pas créés. Merci @boulaya66 et @chpego. (#15)
 
 ### 📘 Documentation
+- **Marketplace** : l'intégration est rangée dans la catégorie Water > Pools & spas (`water.pools_spas`), et la section Installation du README n'est plus affichée dans la fiche du Marketplace (Home Assistant 2026.12 et plus), où elle faisait doublon. Merci @chpego.
 - **Formulaire de contribution** : Racer et SERENE DUO ajoutés à la liste des modèles. Le README invite à tester toute entité marquée ❓, sans liste à tenir à jour.
 
 ### 🐛 Correctifs

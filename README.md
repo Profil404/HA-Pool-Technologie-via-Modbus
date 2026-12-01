@@ -118,6 +118,8 @@ Testé et validé par des utilisateurs avec les modèles d'électrolyseurs suiva
 
 Il est toutefois fort probable que cela fonctionne également avec d'autres modèles Pool Technologie, le mapping Modbus étant identique d'un modèle à l'autre.
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Installation
 
 Prérequis : **Home Assistant 2026.10.1** ou plus récent.
@@ -148,6 +150,8 @@ Depuis Home Assistant 2026.11, HACS est intégré nativement et s'appelle **Mark
 - Ajoutez l'intégration via **Paramètres** > **Appareils & services** > **Ajouter une intégration**
 - Recherchez **Pool Technologie**
 - Suivez les indications de configuration
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Aperçu
 
