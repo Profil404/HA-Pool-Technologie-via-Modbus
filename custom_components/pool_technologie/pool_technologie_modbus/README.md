@@ -54,7 +54,8 @@ await connection.close()
 | `Controls` | `boost_remaining` | 4188 | min | — | oui |
 | | `boost_flag` | 4182 | — | — | oui |
 | | `ph_regulation` | 4200 | — | — | oui |
-| `Cell` | `cell_voltage` | 1061 | mV | 0 – 30000 | |
+| `Cell` | `actual_production` | 770 | % | 0 – 125 | |
+| | `cell_voltage` | 1061 | mV | 0 – 30000 | |
 | | `cell_current` | 1062 | mA | 0 – 50000 | |
 | | `cell_power` | 1063 | W | 0 – 5000 | |
 | | `uv_ratio` | 2050 | % (×0,125) | 0 – 100 | |
@@ -74,7 +75,7 @@ Le mode boost s'active en écrivant la durée (1440 min) puis le drapeau (256), 
 
 ## Découpage des lectures
 
-Chaque adresse est lue **par sa propre requête d'un seul registre**, dans cet ordre : 4111, 259, 260, 261, 262, 4207, 4235, 1061, 1062, 1063, 2051, 2050, 4463, 4168, 4208, 4170, 4188, 4200. C'est exactement le découpage historique de l'intégration.
+Chaque adresse est lue **par sa propre requête d'un seul registre**, dans cet ordre : 4111, 259, 260, 261, 262, 4207, 4235, 1061, 1062, 1063, 2051, 2050, 4463, 4168, 4208, 4170, 4188, 4200. C'est exactement le découpage historique de l'intégration. Une adresse ajoutée depuis (770, 4182) est lue après, par ordre croissant.
 
 Les registres utiles sont séparés par des adresses que l'appareil n'implémente pas, et une lecture groupée qui traverse l'une d'elles peut échouer ou rendre des valeurs fausses. Chaque composant déclare donc une plage lisible d'un seul registre par champ (`register_ranges`) : même un composant lu d'un bloc ne fusionne jamais deux adresses. `POLL_ORDER` fixe l'ordre.
 

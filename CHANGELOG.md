@@ -1,5 +1,8 @@
 ## pool_technologie – Version à venir (numéro à définir par le mainteneur)
 
+### ✨ Nouveautés
+- **Production réelle (770)** : nouveau capteur, en lecture seule, de la production d'électrolyse réellement appliquée (%). Il suit la consigne en marche normale et baisse quand le volet est fermé, ce qui permet de faire son propre capteur « volet » (template) selon son installation. Il vaut 0 quand la cellule ne produit pas, et peut rester à 0 en régulation ORP automatique (observé sur un iBasel Duo). Activé sur Poolsquad UV, créé désactivé sur les autres modèles. Merci @cedricrosse et @chpego. (#13)
+
 ### 🐛 Correctifs
 - **Température de l'eau et puissance cellule dans une autre unité** : en choisissant °F (ou kW) dans les réglages de l'entité, la valeur n'était pas convertie : 24,5 °C s'affichait « 24,5 °F ». Elle l'est maintenant. L'historique enregistré avant la mise à jour garde les anciennes valeurs. Merci @chpego.
 - **Température en système impérial** : la température suit maintenant le système d'unités de Home Assistant, comme les autres intégrations. Une nouvelle installation en impérial l'affiche en °F ; une installation existante garde son unité actuelle, jusqu'à ce que vous choisissiez °F sur l'entité. Merci @chpego.

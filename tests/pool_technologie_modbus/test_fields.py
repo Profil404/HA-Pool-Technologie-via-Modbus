@@ -32,6 +32,11 @@ def number_v261029(value: float, low: float, high: float):
     return value if low <= value <= high else None
 
 
+def added(raw: int, low: float, high: float):
+    """Champ ajouté après la v261029 : brut, borné."""
+    return raw if low <= raw <= high else None
+
+
 # Champ -> décodage d'origine, pour chaque valeur brute possible.
 ORIGINAL = {
     "ph": lambda raw: sensor_v261029(raw, 0.001, 1, 0, 14),
@@ -41,6 +46,7 @@ ORIGINAL = {
     "reported_pool_volume": lambda raw: sensor_v261029(raw, 1, 0, None, None),
     "reported_ph_setpoint": lambda raw: sensor_v261029(raw, 0.000390625, 1, 0, 14),
     "reported_orp_setpoint": lambda raw: sensor_v261029(raw, 1, 0, 0, 1200),
+    "actual_production": lambda raw: added(raw, 0, 125),
     "cell_voltage": lambda raw: sensor_v261029(raw, 1, 0, 0, 30000),
     "cell_current": lambda raw: sensor_v261029(raw, 1, 0, 0, 50000),
     "cell_power": lambda raw: sensor_v261029(raw, 1, 0, 0, 5000),
@@ -66,6 +72,7 @@ ADDRESSES = {
     "reported_pool_volume": 4111,
     "reported_ph_setpoint": 4207,
     "reported_orp_setpoint": 4235,
+    "actual_production": 770,
     "cell_voltage": 1061,
     "cell_current": 1062,
     "cell_power": 1063,

@@ -86,6 +86,7 @@ class Cell(Component):
     """Cellule d'électrolyse : diagnostics et inversion de polarité."""
 
     register_ranges = (
+        (770, 770),
         (1061, 1061),
         (1062, 1062),
         (1063, 1063),
@@ -95,6 +96,11 @@ class Cell(Component):
         (4463, 4463),
     )
 
+    # Production réellement appliquée, en % : la consigne (4168) en marche
+    # normale, réduite quand le volet est fermé (20 % sur un Poolsquad UV,
+    # issue #13), 125 en boost (SERENE DUO, issue #15). Reste à 0 en régulation
+    # ORP automatique sur un iBasel Duo (forum HACF, message 49).
+    actual_production = register(770, valid=(0, 125), unit="%")
     cell_voltage = register(1061, valid=(0, 30000), unit="mV")
     cell_current = register(1062, valid=(0, 50000), unit="mA")
     cell_power = register(1063, valid=(0, 5000), unit="W")

@@ -59,6 +59,9 @@
       "consigne_orp": {
         "name": "Consigna de ORP"
       },
+      "production_reelle": {
+        "name": "Producción real"
+      },
       "tension_cellule": {
         "name": "Tensión de la célula"
       },

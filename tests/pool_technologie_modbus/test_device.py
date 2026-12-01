@@ -32,6 +32,7 @@ HOLDING = {
     260: 245,  # 24,5 °C
     261: 41,  # 4,1 g/L
     262: 700,  # 700 mV
+    770: 100,  # 100 %
     1061: 5000,
     1062: 3200,
     1063: 16,
@@ -76,10 +77,10 @@ async def test_reads_one_register_per_address_in_historical_order(
     # Une requête FC03 d'un seul registre par adresse, jamais de bloc qui
     # traverserait une adresse non implémentée ; 4182 (drapeau du boost) n'est
     # dans l'ordre historique que parce qu'il est sélectionné ici.
-    assert blocks(unit) == [(address, 1) for address in (*POLL_ORDER, 4182)]
+    assert blocks(unit) == [(address, 1) for address in (*POLL_ORDER, 770, 4182)]
     assert all(event.register_type == "holding" for event in unit.read_events)
     assert report.complete
-    assert report.updated == {f"address_{a}" for a in (*POLL_ORDER, 4182)}
+    assert report.updated == {f"address_{a}" for a in (*POLL_ORDER, 770, 4182)}
 
 
 async def test_values(device: PoolTechnologieDevice) -> None:
@@ -102,6 +103,7 @@ async def test_values(device: PoolTechnologieDevice) -> None:
         "boost_remaining": 0,
         "boost_flag": 0,
         "ph_regulation": 1,
+        "actual_production": 100,
         "cell_voltage": 5000,
         "cell_current": 3200,
         "cell_power": 16,
