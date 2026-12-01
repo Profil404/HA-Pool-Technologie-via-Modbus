@@ -1,8 +1,9 @@
 import logging
 
 from homeassistant.components.modbus import async_get_unit
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from modbus_connection import ModbusTcpParams
 
 from .const import (
@@ -21,6 +22,30 @@ from .pool_technologie_modbus import PoolTechnologieDevice
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = ["sensor", "number", "binary_sensor", "switch"]
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: PoolTechnologieConfigEntry) -> bool:
+    """Met à jour une entrée créée par une version précédente.
+
+    Home Assistant refuse lui-même une entrée de version majeure plus récente ;
+    une version mineure plus récente reste compatible et se charge telle quelle.
+    """
+    if entry.minor_version < 2:
+        # 1.2 : les identifiants des capteurs ne contenaient pas l'entrée, ceux
+        # d'un second électrolyseur étaient donc ignorés. On les préfixe, en
+        # gardant l'entity_id et l'historique de chaque capteur.
+        prefix = f"{entry.entry_id}_"
+
+        @callback
+        def _prefix(entity: er.RegistryEntry) -> dict[str, str] | None:
+            if entity.domain != "sensor" or entity.unique_id.startswith(prefix):
+                return None
+            return {"new_unique_id": prefix + entity.unique_id}
+
+        await er.async_migrate_entries(hass, entry.entry_id, _prefix)
+        hass.config_entries.async_update_entry(entry, minor_version=2)
+        _LOGGER.debug("Entrée %s migrée en version 1.2", entry.title)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PoolTechnologieConfigEntry) -> bool:
