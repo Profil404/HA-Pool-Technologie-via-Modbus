@@ -215,14 +215,30 @@ class PoolTechnologieDevice(Device):
     async def async_write(self, name: str, value: float) -> None:
         """Écrit ``value`` dans le champ ``name``, puis confirme par relecture.
 
+        Un champ qui n'occupe qu'une partie du registre (``Register.mask``) est
+        fusionné avec le registre relu juste avant l'écriture.
+
         Lève ``ModbusError`` si l'écriture ou la relecture échoue,
         ``WriteNotConfirmedError`` si la valeur relue diffère,
         ``AttributeError`` pour un champ en lecture seule et ``ValueError``
-        pour une valeur hors de 0-65535 une fois convertie.
+        pour une valeur qui, une fois convertie, ne tient pas dans le champ
+        (0-65535, ou 0-255 pour un octet). Pour un champ partiel, une erreur de
+        la lecture préalable est levée telle quelle, sans rien écrire.
         """
         component, field = self._fields[name]
-        await component.write(name, value)
-        await self._async_confirm(name, field.to_raw(value))
+        if not field.partial:
+            await component.write(name, value)
+            await self._async_confirm(name, field.to_raw(value))
+            return
+        # Champ partiel : on relit le registre juste avant pour garder les bits
+        # qui ne lui appartiennent pas. Si cette lecture échoue, rien n'est écrit.
+        if not field.writable:
+            raise AttributeError(f"{name} est en lecture seule")
+        raw = field.to_raw(value)
+        (word,) = await self.modbus_unit.read_holding_registers(field.address, 1)
+        merged = field.merge(word, raw)
+        await self.modbus_unit.write_register(field.address, merged)
+        await self._async_confirm(name, merged)
 
     async def async_set_boost(self, enabled: bool) -> None:
         """Active le boost pour 24 h, ou l'arrête.
