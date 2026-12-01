@@ -75,3 +75,40 @@ async def test_entities_match_v261029(
     await hass.async_block_till_done(wait_background_tasks=True)
 
     assert dump(hass, entry) == REFERENCE[key]
+
+
+@pytest.mark.parametrize("orp", [False, True])
+async def test_serene_duo_entities(hass: HomeAssistant, fake_modbus: FakeModbus, orp: bool) -> None:
+    # Seules les entités confirmées sur le SERENE DUO (issue #15) sont activées ;
+    # l'heure d'inversion (heures × 256) et les ratios (à 0) ne sont pas créés.
+    data = entry_data(model="serene_duo", regulation_orp=orp)
+    entry = MockConfigEntry(domain=DOMAIN, data=data, entry_id=ENTRY_ID, title="SERENE DUO")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    rows = dump(hass, entry)
+    enabled = {(r["domain"], r["translation_key"]) for r in rows if r["disabled_by"] is None}
+    disabled = {(r["domain"], r["translation_key"]) for r in rows if r["disabled_by"]}
+    assert enabled == {
+        ("binary_sensor", "modbus_status"),
+        ("number", "concentration_correcteur_ph"),
+        ("sensor", "consigne_ph"),
+        ("sensor", "ph"),
+        ("sensor", "taille_bassin"),
+        ("sensor", "taux_sel"),
+        ("sensor", "temperature_eau"),
+        ("switch", "boost"),
+    }
+    orp_entities = {("number", "consigne_orp"), ("sensor", "consigne_orp"), ("sensor", "orp")}
+    # La consigne électrolyse ne sert qu'en régulation manuelle (sans ORP).
+    manual = set() if orp else {("number", "consigne_electrolyse")}
+    assert disabled == manual | {
+        ("number", "consigne_ph"),
+        ("number", "taille_bassin"),
+        ("sensor", "courant_cellule"),
+        ("sensor", "heures_fonctionnement"),
+        ("sensor", "puissance_cellule"),
+        ("sensor", "tension_cellule"),
+        ("switch", "ph_auto"),
+    } | (orp_entities if orp else set())

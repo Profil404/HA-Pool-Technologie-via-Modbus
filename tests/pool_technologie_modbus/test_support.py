@@ -13,32 +13,39 @@ from custom_components.pool_technologie.pool_technologie_modbus import (
 )
 
 C, U, X = Support.CONFIRMED, Support.UNTESTED, Support.UNSUPPORTED
-ORDER = ("ibasel_duo", "waterair_salt_gold_duo", "poolsquad_uv", "just_salt_pro", "racer")
+ORDER = (
+    "ibasel_duo",
+    "waterair_salt_gold_duo",
+    "poolsquad_uv",
+    "just_salt_pro",
+    "racer",
+    "serene_duo",
+)
 
 # Une ligne par champ, une colonne par modèle dans l'ordre ci-dessus.
 EXPECTED = {
-    "ph": (C, C, C, C, C),
-    "water_temperature": (C, C, C, C, C),
-    "salt": (C, C, C, C, C),
-    "orp": (C, C, C, C, C),
-    "reported_pool_volume": (C, C, C, C, C),
-    "reported_ph_setpoint": (C, C, C, C, C),
-    "reported_orp_setpoint": (C, C, C, C, C),
-    "cell_voltage": (X, U, C, U, C),
-    "cell_current": (U, U, C, U, C),
-    "cell_power": (U, U, C, U, C),
-    "electrolysis_ratio": (U, U, C, U, U),
-    "uv_ratio": (U, U, C, U, U),
-    "operating_hours": (X, U, C, C, U),
-    "ph_setpoint": (C, C, C, C, C),
-    "orp_setpoint": (C, C, C, C, C),
-    "ph_corrector_concentration": (C, C, C, C, C),
-    "electrolysis_setpoint": (X, U, C, U, C),
-    "pool_volume": (U, U, C, C, U),
-    "cell_inversion_interval": (X, U, U, U, U),
-    "boost_remaining": (C, C, C, C, C),
-    "boost_flag": (C, C, C, C, C),
-    "ph_regulation": (C, C, C, C, C),
+    "ph": (C, C, C, C, C, C),
+    "water_temperature": (C, C, C, C, C, C),
+    "salt": (C, C, C, C, C, C),
+    "orp": (C, C, C, C, C, U),
+    "reported_pool_volume": (C, C, C, C, C, C),
+    "reported_ph_setpoint": (C, C, C, C, C, C),
+    "reported_orp_setpoint": (C, C, C, C, C, U),
+    "cell_voltage": (X, U, C, U, C, U),
+    "cell_current": (U, U, C, U, C, U),
+    "cell_power": (U, U, C, U, C, U),
+    "electrolysis_ratio": (U, U, C, U, U, X),
+    "uv_ratio": (U, U, C, U, U, X),
+    "operating_hours": (X, U, C, C, U, U),
+    "ph_setpoint": (C, C, C, C, C, U),
+    "orp_setpoint": (C, C, C, C, C, U),
+    "ph_corrector_concentration": (C, C, C, C, C, C),
+    "electrolysis_setpoint": (X, U, C, U, C, U),
+    "pool_volume": (U, U, C, C, U, U),
+    "cell_inversion_interval": (X, U, U, U, U, X),
+    "boost_remaining": (C, C, C, C, C, C),
+    "boost_flag": (C, C, C, C, C, C),
+    "ph_regulation": (C, C, C, C, C, U),
 }
 
 
@@ -50,6 +57,7 @@ def test_models() -> None:
         "Poolsquad UV",
         "Just Salt Pro",
         "Racer",
+        "SERENE DUO",
     ]
 
 
