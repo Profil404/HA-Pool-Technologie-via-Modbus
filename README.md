@@ -39,36 +39,36 @@ Cette intégration permet de suivre et contrôler facilement les principaux para
 
 **Entités en lecture**
 
-| Entité | Ibiza iBasel Duo | WaterAir Salt Gold Duo | Poolsquad UV | Just Salt Pro | Racer |
-|---|---|---|---|---|---|
-| pH² | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Température de l'eau | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Taux de sel | ✅ | ✅ | ✅ | ✅ | ✅ |
-| ORP¹ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Taille du bassin | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Consigne pH² | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Consigne ORP¹ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Production réelle | ❓ | ❓ | ✅ | ❓ | ❓ |
-| Tension cellule | ❌ | ❓ | ✅ | ❓ | ✅ |
-| Courant cellule | ❓ | ❓ | ✅ | ❓ | ✅ |
-| Puissance cellule | ❓ | ❓ | ✅ | ❓ | ✅ |
-| Ratio électrolyse | ❓ | ❓ | ✅ | ❓ | ❓ |
-| Ratio UV | ❓ | ❓ | ✅ | ❓ | ❓ |
-| Heures de fonctionnement | ❌ | ❓ | ✅ | ✅ | ❓ |
-| État de la communication Modbus | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Entité | Ibiza iBasel Duo | WaterAir Salt Gold Duo | Poolsquad UV | Just Salt Pro | Racer | SERENE DUO |
+|---|---|---|---|---|---|---|
+| pH² | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Température de l'eau | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Taux de sel | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| ORP¹ | ✅ | ✅ | ✅ | ✅ | ✅ | ❓ |
+| Taille du bassin | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Consigne pH² | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Consigne ORP¹ | ✅ | ✅ | ✅ | ✅ | ✅ | ❓ |
+| Production réelle | ❓ | ❓ | ✅ | ❓ | ❓ | ✅ |
+| Tension cellule | ❌ | ❓ | ✅ | ❓ | ✅ | ❓ |
+| Courant cellule | ❓ | ❓ | ✅ | ❓ | ✅ | ❓ |
+| Puissance cellule | ❓ | ❓ | ✅ | ❓ | ✅ | ❓ |
+| Ratio électrolyse | ❓ | ❓ | ✅ | ❓ | ❓ | ❌ |
+| Ratio UV | ❓ | ❓ | ✅ | ❓ | ❓ | ❌ |
+| Heures de fonctionnement | ❌ | ❓ | ✅ | ✅ | ❓ | ❓ |
+| État de la communication Modbus | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 **Entités en écriture**
 
-| Entité | Ibiza iBasel Duo | WaterAir Salt Gold Duo | Poolsquad UV | Just Salt Pro | Racer |
-|---|---|---|---|---|---|
-| Consigne pH² | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Concentration correcteur pH² | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Consigne ORP¹ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Consigne électrolyse | ❌ | ❓ | ✅ | ❓ | ✅ |
-| Réglage taille du bassin | ❓ | ❓ | ✅ | ✅ | ❓ |
-| Heure inversion cellule | ❌ | ❓ | ❓ | ❓ | ❓ |
-| Mode boost | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Régulation pH automatique² | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Entité | Ibiza iBasel Duo | WaterAir Salt Gold Duo | Poolsquad UV | Just Salt Pro | Racer | SERENE DUO |
+|---|---|---|---|---|---|---|
+| Consigne pH² | ✅ | ✅ | ✅ | ✅ | ✅ | ❓ |
+| Concentration correcteur pH² | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Consigne ORP¹ | ✅ | ✅ | ✅ | ✅ | ✅ | ❓ |
+| Consigne électrolyse | ❌ | ❓ | ✅ | ❓ | ✅ | ❓ |
+| Réglage taille du bassin | ❓ | ❓ | ✅ | ✅ | ❓ | ❓ |
+| Heure inversion cellule | ❌ | ❓ | ❓ | ❓ | ❓ | ❌ |
+| Mode boost | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Régulation pH automatique² | ✅ | ✅ | ✅ | ✅ | ✅ | ❓ |
 
 ✅ Confirmé fonctionnel, entité créée et activée &nbsp;&nbsp;❓ Non testé sur ce modèle, entité créée mais **désactivée par défaut** (activable en un clic depuis la page de l'appareil, aucune lecture/écriture Modbus tant qu'elle reste désactivée) &nbsp;&nbsp;❌ Confirmé non fonctionnel sur ce modèle, entité non créée
 
@@ -114,6 +114,7 @@ Testé et validé par des utilisateurs avec les modèles d'électrolyseurs suiva
 - [X] Poolsquad UV
 - [X] Just Salt Pro
 - [X] Racer (sans pH)
+- [X] SERENE DUO (sans ORP)
 
 Il est toutefois fort probable que cela fonctionne également avec d'autres modèles Pool Technologie, le mapping Modbus étant identique d'un modèle à l'autre.
 

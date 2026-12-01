@@ -1,6 +1,6 @@
 # pool_technologie_modbus
 
-Petite bibliothèque Python pour lire et piloter les électrolyseurs Pool Technologie (Ibiza iBasel Duo, WaterAir Salt Gold Duo, Poolsquad UV, Just Salt Pro, Racer) par leur port RS485, à travers une passerelle Modbus TCP.
+Petite bibliothèque Python pour lire et piloter les électrolyseurs Pool Technologie (Ibiza iBasel Duo, WaterAir Salt Gold Duo, Poolsquad UV, Just Salt Pro, Racer, SERENE DUO) par leur port RS485, à travers une passerelle Modbus TCP.
 
 Elle est construite sur [modbus-connection](https://pypi.org/project/modbus-connection/) et intégrée (vendorisée) à l'intégration `pool_technologie`. Elle n'importe rien de l'intégration et peut en être extraite telle quelle.
 
