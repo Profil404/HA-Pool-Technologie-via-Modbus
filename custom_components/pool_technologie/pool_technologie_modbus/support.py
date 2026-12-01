@@ -94,7 +94,7 @@ _CONFIRMED: dict[str, frozenset[Model]] = {
     "electrolysis_ratio": frozenset({Model.POOLSQUAD_UV}),
     "uv_ratio": frozenset({Model.POOLSQUAD_UV}),
     "operating_hours": _CELL_DIAGNOSTICS_CONFIRMED,
-    # Non confirmé : sur plusieurs modèles (SERENE S4 DUO, WaterAir, Premium Pro),
+    # Non confirmé : sur plusieurs modèles (SERENE DUO, WaterAir, Premium Pro),
     # la valeur brute est les heures × 256, alors que l'intégration lit et écrit
     # les heures directement (issue #15). Aucun modèle n'est confirmé pour l'instant.
     "cell_inversion_interval": frozenset(),

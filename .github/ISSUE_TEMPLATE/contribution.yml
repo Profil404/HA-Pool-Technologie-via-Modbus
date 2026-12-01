@@ -18,6 +18,8 @@ body:
         - WaterAir Salt Gold Duo
         - Poolsquad UV
         - Just Salt Pro
+        - Racer
+        - SERENE DUO
         - Autre modèle Pool Technologie (précisez dans les détails)
     validations:
       required: true

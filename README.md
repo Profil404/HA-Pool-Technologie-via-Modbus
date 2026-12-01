@@ -78,7 +78,7 @@ Cette intégration permet de suivre et contrôler facilement les principaux para
 
 ### Vous avez un autre modèle, ou pouvez confirmer/infirmer une ligne ❓ ?
 
-Cette intégration s'améliore grâce aux retours de la communauté. Si vous pouvez tester une entité marquée ❓ sur votre modèle (Production réelle, Tension cellule, Courant cellule, Puissance cellule, Heures de fonctionnement, Consigne électrolyse, Réglage taille du bassin, Heure inversion cellule), ou si vous avez découvert un registre Modbus qui n'est pas encore documenté ici, [ouvrez une issue avec le template dédié](../../issues/new?template=contribution.yml) — même un simple "ça marche chez moi aussi" sur un modèle non confirmé est utile.
+Cette intégration s'améliore grâce aux retours de la communauté. Si vous pouvez tester une entité marquée ❓ sur votre modèle dans les tableaux ci-dessus, ou si vous avez découvert un registre Modbus qui n'est pas encore documenté ici, [ouvrez une issue avec le template dédié](../../issues/new?template=contribution.yml) — même un simple "ça marche chez moi aussi" sur un modèle non confirmé est utile.
 
 ## Configuration
 
