@@ -59,7 +59,7 @@ _CELL_DIAGNOSTICS_CONFIRMED = frozenset({Model.POOLSQUAD_UV, Model.JUST_SALT_PRO
 _CELL_DIAGNOSTICS_UNSUPPORTED = frozenset({Model.IBASEL_DUO})
 
 _CONFIRMED: dict[str, frozenset[Model]] = {
-    # SERENE DUO : pH, température et sel lus égaux à ePool sur les relevés.
+    # SERENE DUO : pH, température et sel conformes à ePool sur les relevés.
     "ph": ALL_MODELS,
     "water_temperature": ALL_MODELS,
     "salt": ALL_MODELS,
@@ -108,7 +108,7 @@ _UNSUPPORTED: dict[str, frozenset[Model]] = {
     # SERENE DUO : heures × 256, l'intégration lirait et écrirait les heures
     # directement (issue #15).
     "cell_inversion_interval": _CELL_DIAGNOSTICS_UNSUPPORTED | _SERENE,
-    # SERENE DUO : à 0 sur les 7 relevés, cellule en marche.
+    # SERENE DUO : à 0 sur les 7 relevés, dont 6 cellule en marche.
     "electrolysis_ratio": _SERENE,
     "uv_ratio": _SERENE,
     # Registre figé quelle que soit la valeur écrite sur l'iBasel Duo, confirmé
