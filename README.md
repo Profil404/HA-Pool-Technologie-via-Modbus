@@ -18,6 +18,7 @@ Cette intégration permet de suivre et contrôler facilement les principaux para
 | Taux de sel | Capteur | 261 | g/L | Mesure du taux de sel |
 | ORP | Capteur | 262 | mV | Mesure de l'ORP |
 | Taille du bassin | Capteur | 4111 | m³ | Volume du bassin configuré sur l'appareil |
+| Production réelle | Capteur | 770 | % | Production d'électrolyse réellement appliquée : la consigne en marche normale, réduite volet fermé, 125 % en boost. Vaut 0 quand la cellule ne produit pas, et peut rester à 0 en régulation ORP automatique (observé sur un iBasel Duo). Non confirmée sur tous les modèles, voir [Compatibilité par modèle](#compatibilité-par-modèle) |
 | Tension cellule | Capteur (diagnostic) | 1061 | mV | Tension aux bornes de la cellule d'électrolyse — non disponible sur tous les modèles, voir [Compatibilité par modèle](#compatibilité-par-modèle) |
 | Courant cellule | Capteur (diagnostic) | 1062 | mA | Courant traversant la cellule d'électrolyse — non disponible sur tous les modèles, voir [Compatibilité par modèle](#compatibilité-par-modèle) |
 | Puissance cellule | Capteur (diagnostic) | 1063 | W | Puissance consommée par la cellule d'électrolyse — non disponible sur tous les modèles, voir [Compatibilité par modèle](#compatibilité-par-modèle) |
@@ -25,7 +26,7 @@ Cette intégration permet de suivre et contrôler facilement les principaux para
 | Ratio UV | Capteur (diagnostic) | 2050 | % | Part de fonctionnement du traitement UV — non disponible sur tous les modèles, voir [Compatibilité par modèle](#compatibilité-par-modèle) |
 | Heures de fonctionnement | Capteur (diagnostic) | 4463 | h | Heures de fonctionnement cumulées de la cellule — non disponible sur tous les modèles, voir [Compatibilité par modèle](#compatibilité-par-modèle) |
 | Consigne pH | Réglage éditable | 4207 | pH | Valeur cible de régulation du pH |
-| Concentration correcteur pH | Réglage éditable | 4208 | % | Concentration du produit correcteur de pH utilisé pour le dosage |
+| Concentration correcteur pH | Réglage éditable | 4208 | % | Concentration du produit correcteur de pH utilisé pour le dosage (octet de poids faible ; l'octet de poids fort indique le type de correcteur, conservé à l'écriture) |
 | Consigne ORP | Réglage éditable | 4235 | mV | Valeur cible de régulation de l'ORP |
 | Consigne électrolyse | Réglage éditable | 4168 | % | Niveau de production de l'électrolyse en régulation manuelle |
 | Réglage taille du bassin | Réglage éditable | 4111 | m³ | Modifie le volume du bassin configuré sur l'appareil |
@@ -47,6 +48,7 @@ Cette intégration permet de suivre et contrôler facilement les principaux para
 | Taille du bassin | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Consigne pH² | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Consigne ORP¹ | ✅ | ✅ | ✅ | ✅ | ✅ | ❓ |
+| Production réelle | ❓ | ❓ | ✅ | ❓ | ❓ | ✅ |
 | Tension cellule | ❌ | ❓ | ✅ | ❓ | ✅ | ❓ |
 | Courant cellule | ❓ | ❓ | ✅ | ❓ | ✅ | ❓ |
 | Puissance cellule | ❓ | ❓ | ✅ | ❓ | ✅ | ❓ |
@@ -76,7 +78,7 @@ Cette intégration permet de suivre et contrôler facilement les principaux para
 
 ### Vous avez un autre modèle, ou pouvez confirmer/infirmer une ligne ❓ ?
 
-Cette intégration s'améliore grâce aux retours de la communauté. Si vous pouvez tester une entité marquée ❓ sur votre modèle (Tension cellule, Courant cellule, Puissance cellule, Heures de fonctionnement, Consigne électrolyse, Réglage taille du bassin, Heure inversion cellule), ou si vous avez découvert un registre Modbus qui n'est pas encore documenté ici, [ouvrez une issue avec le template dédié](../../issues/new?template=contribution.yml) — même un simple "ça marche chez moi aussi" sur un modèle non confirmé est utile.
+Cette intégration s'améliore grâce aux retours de la communauté. Si vous pouvez tester une entité marquée ❓ sur votre modèle (Production réelle, Tension cellule, Courant cellule, Puissance cellule, Heures de fonctionnement, Consigne électrolyse, Réglage taille du bassin, Heure inversion cellule), ou si vous avez découvert un registre Modbus qui n'est pas encore documenté ici, [ouvrez une issue avec le template dédié](../../issues/new?template=contribution.yml) — même un simple "ça marche chez moi aussi" sur un modèle non confirmé est utile.
 
 ## Configuration
 

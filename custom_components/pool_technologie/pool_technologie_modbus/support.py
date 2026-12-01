@@ -85,6 +85,11 @@ _CONFIRMED: dict[str, frozenset[Model]] = {
     # Racer (nadlio, issue #4) et Poolsquad UV (pierrebaridon63, issue #8).
     "cell_current": frozenset({Model.POOLSQUAD_UV, Model.RACER}),
     "cell_power": frozenset({Model.POOLSQUAD_UV, Model.RACER}),
+    # Poolsquad UV (cedricrosse, issue #13) : 100 volet ouvert, 20 volet fermé,
+    # pour une consigne à 100. SERENE DUO (boulaya66, issue #15) : égal à la
+    # consigne (80), 125 en boost et 0 production arrêtée, comme ePool sur les
+    # 7 relevés.
+    "actual_production": frozenset({Model.POOLSQUAD_UV, Model.SERENE_DUO}),
     # Poolsquad UV (pierrebaridon63, issue #9), valeurs identiques à l'appli.
     "electrolysis_ratio": frozenset({Model.POOLSQUAD_UV}),
     "uv_ratio": frozenset({Model.POOLSQUAD_UV}),

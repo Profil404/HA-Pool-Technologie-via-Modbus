@@ -5,8 +5,11 @@ la v261029 sous Home Assistant 2026.10.1 (pymodbus simulé), pour chaque modèle
 avec la sonde pH déclarée, non déclarée ou absente de la configuration (entrées
 créées avant la v261001), et avec ou sans sonde ORP.
 
-Seule exception volontaire (v261108) : « Heure inversion cellule » est créée
-désactivée sur Poolsquad UV et Just Salt Pro, où elle n'est plus confirmée.
+Exceptions volontaires :
+- (v261108) « Heure inversion cellule » est créée désactivée sur Poolsquad UV et
+  Just Salt Pro, où elle n'est plus confirmée ;
+- « Production réelle » (770) est ajoutée : activée sur Poolsquad UV, créée
+  désactivée ailleurs (issue #13). Elle est vérifiée à part.
 """
 
 from __future__ import annotations
@@ -74,7 +77,14 @@ async def test_entities_match_v261029(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done(wait_background_tasks=True)
 
-    assert dump(hass, entry) == REFERENCE[key]
+    rows = dump(hass, entry)
+    added = [row for row in rows if row["unique_id"] == "production_reelle"]
+    assert [row for row in rows if row not in added] == REFERENCE[key]
+    assert len(added) == 1
+    assert added[0]["entity_id"].endswith("_actual_production")
+    assert added[0]["unit_of_measurement"] == "%"
+    expected = None if model == "poolsquad_uv" else er.RegistryEntryDisabler.INTEGRATION
+    assert added[0]["disabled_by"] == expected
 
 
 @pytest.mark.parametrize("orp", [False, True])
@@ -94,6 +104,7 @@ async def test_serene_duo_entities(hass: HomeAssistant, fake_modbus: FakeModbus,
         ("binary_sensor", "modbus_status"),
         ("number", "concentration_correcteur_ph"),
         ("sensor", "consigne_ph"),
+        ("sensor", "production_reelle"),
         ("sensor", "ph"),
         ("sensor", "taille_bassin"),
         ("sensor", "taux_sel"),

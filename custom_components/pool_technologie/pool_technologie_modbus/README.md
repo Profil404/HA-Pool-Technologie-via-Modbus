@@ -49,12 +49,13 @@ await connection.close()
 | `Setpoints` | `ph_setpoint` | 4207 | pH (÷2560, 2 déc.) | 6,0 – 8,5 | oui, relecture à ±1 |
 | | `orp_setpoint` | 4235 | mV | 400 – 900 | oui (tronqué) |
 | | `electrolysis_setpoint` | 4168 | % | 10 – 100 | oui (tronqué) |
-| | `ph_corrector_concentration` | 4208 | % | 5 – 50 | oui |
+| | `ph_corrector_concentration` | 4208 (octet de poids faible) | % | 5 – 50 | oui, fusionné avec le registre relu |
 | | `pool_volume` | 4111 | m³ | 1 – 250 | oui |
 | `Controls` | `boost_remaining` | 4188 | min | — | oui |
 | | `boost_flag` | 4182 | — | — | oui |
 | | `ph_regulation` | 4200 | — | — | oui |
-| `Cell` | `cell_voltage` | 1061 | mV | 0 – 30000 | |
+| `Cell` | `actual_production` | 770 | % | 0 – 125 | |
+| | `cell_voltage` | 1061 | mV | 0 – 30000 | |
 | | `cell_current` | 1062 | mA | 0 – 50000 | |
 | | `cell_power` | 1063 | W | 0 – 5000 | |
 | | `uv_ratio` | 2050 | % (×0,125) | 0 – 100 | |
@@ -66,6 +67,8 @@ Tous les registres sont des holding registers 16 bits **non signés** (FC03 en l
 
 `ReportedSetpoints` et `Setpoints` décrivent les mêmes registres sous deux angles : la valeur rapportée avec ses bornes physiques, et le réglage avec ses bornes de réglage. Choisis ensemble, ils ne coûtent qu'une requête par adresse.
 
+Le registre 4208 range deux informations : le type de correcteur pH dans l'octet de poids fort (0 acide, 1 basique) et sa concentration dans l'octet de poids faible (SERENE DUO, issue #15). `ph_corrector_concentration` ne lit que l'octet de poids faible. Pour l'écrire, `async_write()` relit d'abord le registre et garde l'octet de poids fort ; si cette lecture échoue, rien n'est écrit. Avec un correcteur acide, la lecture et le mot écrit sont les mêmes qu'avant.
+
 Le mode boost s'active en écrivant la durée (1440 min) puis le drapeau (256), et s'arrête en remettant la durée à 0 : le drapeau retombe alors à 0 de lui-même (observé sur un Just Salt Pro). Seule la durée est relue après une écriture. L'état du boost (`boost_active`) exige des minutes restantes **et** le drapeau levé : en pause (drapeau à 0), les minutes restantes sont gardées (observé sur un SERENE S4 DUO, issue #15). Tant que le drapeau n'est pas lu, seules les minutes comptent.
 
 ## Statut par modèle
@@ -74,7 +77,7 @@ Le mode boost s'active en écrivant la durée (1440 min) puis le drapeau (256), 
 
 ## Découpage des lectures
 
-Chaque adresse est lue **par sa propre requête d'un seul registre**, dans cet ordre : 4111, 259, 260, 261, 262, 4207, 4235, 1061, 1062, 1063, 2051, 2050, 4463, 4168, 4208, 4170, 4188, 4200. C'est exactement le découpage historique de l'intégration.
+Chaque adresse est lue **par sa propre requête d'un seul registre**, dans cet ordre : 4111, 259, 260, 261, 262, 4207, 4235, 1061, 1062, 1063, 2051, 2050, 4463, 4168, 4208, 4170, 4188, 4200. C'est exactement le découpage historique de l'intégration. Une adresse ajoutée depuis (770, 4182) est lue après, par ordre croissant.
 
 Les registres utiles sont séparés par des adresses que l'appareil n'implémente pas, et une lecture groupée qui traverse l'une d'elles peut échouer ou rendre des valeurs fausses. Chaque composant déclare donc une plage lisible d'un seul registre par champ (`register_ranges`) : même un composant lu d'un bloc ne fusionne jamais deux adresses. `POLL_ORDER` fixe l'ordre.
 

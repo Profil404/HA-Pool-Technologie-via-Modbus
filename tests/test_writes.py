@@ -19,8 +19,8 @@ NUMBERS = {
     # entité, valeur demandée, mot écrit, état publié
     "number.poolsquad_uv_ph_setpoint": (7.3, 4207, 18688, "7.3"),
     "number.poolsquad_uv_electrolysis_setpoint": (35, 4168, 35, "35"),
-    "number.poolsquad_uv_ph_corrector_concentration": (20, 4208, 20, "20.0"),
     "number.poolsquad_uv_pool_size_setpoint": (52, 4111, 52, "52"),
+    # La concentration du correcteur pH (4208) a son propre test, plus bas.
     # L'heure d'inversion cellule (4170) n'est plus confirmée sur aucun modèle :
     # créée désactivée, elle n'a pas d'état à écrire dans ce test.
 }
@@ -58,6 +58,47 @@ async def test_number_write(hass: HomeAssistant, loaded, entity_id: str) -> None
     assert writes == [WriteEvent("holding", address, [word], 0x06)]
     assert [(e.address, e.count) for e in loaded.read_events] == [(address, 1)]
     assert state(hass, entity_id) == published
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (15, 20),  # correcteur acide : même écriture qu'avant
+        (0x010F, 0x0114),  # correcteur basique : le type est gardé
+    ],
+)
+async def test_ph_corrector_concentration_write(
+    hass: HomeAssistant, loaded, before: int, after: int
+) -> None:
+    entity_id = "number.poolsquad_uv_ph_corrector_concentration"
+    loaded.holding[4208] = before
+    writes: list[WriteEvent] = []
+    loaded.on_write(writes.append)
+    loaded.read_events.clear()
+
+    await set_value(hass, entity_id, 20)
+
+    assert writes == [WriteEvent("holding", 4208, [after], 0x06)]
+    # Relu juste avant l'écriture pour garder le type, puis pour confirmer.
+    assert [(e.address, e.count) for e in loaded.read_events] == [(4208, 1)] * 2
+    assert state(hass, entity_id) == "20.0"
+
+
+async def test_ph_corrector_concentration_not_written_if_read_fails(
+    hass: HomeAssistant, loaded, caplog: pytest.LogCaptureFixture
+) -> None:
+    entity_id = "number.poolsquad_uv_ph_corrector_concentration"
+    loaded.holding[4208] = 0x010F
+    loaded.fail_read(4208, ModbusConnectionError("liaison coupée"))
+    writes: list[WriteEvent] = []
+    loaded.on_write(writes.append)
+
+    await set_value(hass, entity_id, 20)
+
+    assert writes == []
+    assert loaded.holding[4208] == 0x010F
+    assert state(hass, entity_id) == "15"
+    assert "Échec d'écriture de la concentration correcteur pH (20)" in caplog.text
 
 
 async def test_orp_setpoint_write(hass: HomeAssistant, fake_modbus: FakeModbus) -> None:

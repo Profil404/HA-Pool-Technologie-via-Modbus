@@ -1,10 +1,12 @@
 ## pool_technologie – Version à venir (numéro à définir par le mainteneur)
 
 ### ✨ Nouveautés
-- **Modèle SERENE DUO** : nouveau choix dans l'assistant de configuration. Seules les entités confirmées sur ce modèle sont activées : pH, température, sel, taille du bassin et consigne pH (lecture), concentration correcteur pH et mode boost. Les autres réglages sont créés désactivés, à essayer ; l'heure d'inversion cellule (format différent sur ce modèle) et les ratios électrolyse et UV ne sont pas créés. Merci @boulaya66 et @chpego. (#15)
+- **Production réelle (770)** : nouveau capteur, en lecture seule, de la production d'électrolyse réellement appliquée (%). Il suit la consigne en marche normale et baisse quand le volet est fermé, ce qui permet de faire son propre capteur « volet » (template) selon son installation. Il vaut 0 quand la cellule ne produit pas, et peut rester à 0 en régulation ORP automatique (observé sur un iBasel Duo). Activé sur Poolsquad UV et SERENE DUO, créé désactivé sur les autres modèles. Merci @cedricrosse et @chpego. (#13)
+- **Modèle SERENE DUO** : nouveau choix dans l'assistant de configuration. Seules les entités confirmées sur ce modèle sont activées : pH, température, sel, taille du bassin, consigne pH et production réelle (lecture), concentration correcteur pH et mode boost. Les autres réglages sont créés désactivés, à essayer ; l'heure d'inversion cellule (format différent sur ce modèle) et les ratios électrolyse et UV ne sont pas créés. Merci @boulaya66 et @chpego. (#15)
 
 ### 🐛 Correctifs
 - **Température de l'eau et puissance cellule dans une autre unité** : en choisissant °F (ou kW) dans les réglages de l'entité, la valeur n'était pas convertie : 24,5 °C s'affichait « 24,5 °F ». Elle l'est maintenant. L'historique enregistré avant la mise à jour garde les anciennes valeurs. Merci @chpego.
+- **Concentration correcteur pH avec un correcteur basique** : le registre 4208 contient aussi le type de correcteur (acide ou basique). Avec un correcteur basique, la concentration n'était pas lue, et la modifier depuis Home Assistant repassait le correcteur en acide sans le signaler. L'intégration lit maintenant la concentration seule et garde le type de correcteur à l'écriture ; si l'appareil ne répond pas à la relecture qui précède, rien n'est écrit. Rien ne change avec un correcteur acide. Merci @boulaya66 et @chpego. (#15)
 - **Température en système impérial** : la température suit maintenant le système d'unités de Home Assistant, comme les autres intégrations. Une nouvelle installation en impérial l'affiche en °F ; une installation existante garde son unité actuelle, jusqu'à ce que vous choisissiez °F sur l'entité. Merci @chpego.
 
 ## pool_technologie – Version 261108

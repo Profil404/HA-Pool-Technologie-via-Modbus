@@ -31,6 +31,7 @@ EXPECTED = {
     "reported_pool_volume": (C, C, C, C, C, C),
     "reported_ph_setpoint": (C, C, C, C, C, C),
     "reported_orp_setpoint": (C, C, C, C, C, U),
+    "actual_production": (U, U, C, U, U, C),
     "cell_voltage": (X, U, C, U, C, U),
     "cell_current": (U, U, C, U, C, U),
     "cell_power": (U, U, C, U, C, U),

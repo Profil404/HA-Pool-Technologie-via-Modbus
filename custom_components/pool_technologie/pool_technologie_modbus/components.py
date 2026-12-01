@@ -63,7 +63,11 @@ class Setpoints(Component):
     electrolysis_setpoint = register(
         4168, valid=(10, 100), unit="%", writable=True, rounding="truncate"
     )
-    ph_corrector_concentration = register(4208, valid=(5, 50), unit="%", writable=True)
+    # 4208 range deux informations : le type de correcteur dans l'octet de poids
+    # fort (0 acide, 1 basique) et sa concentration dans l'octet de poids faible
+    # (SERENE DUO, issue #15). Seule la concentration est lue et écrite ; une
+    # écriture relit le registre pour garder le type.
+    ph_corrector_concentration = register(4208, valid=(5, 50), unit="%", writable=True, mask=0x00FF)
     pool_volume = register(4111, valid=(1, 250), unit="m³", writable=True)
 
 
@@ -86,6 +90,7 @@ class Cell(Component):
     """Cellule d'électrolyse : diagnostics et inversion de polarité."""
 
     register_ranges = (
+        (770, 770),
         (1061, 1061),
         (1062, 1062),
         (1063, 1063),
@@ -95,6 +100,11 @@ class Cell(Component):
         (4463, 4463),
     )
 
+    # Production réellement appliquée, en % : la consigne (4168) en marche
+    # normale, réduite quand le volet est fermé (20 % sur un Poolsquad UV,
+    # issue #13), 125 en boost (SERENE DUO, issue #15). Reste à 0 en régulation
+    # ORP automatique sur un iBasel Duo (forum HACF, message 49).
+    actual_production = register(770, valid=(0, 125), unit="%")
     cell_voltage = register(1061, valid=(0, 30000), unit="mV")
     cell_current = register(1062, valid=(0, 50000), unit="mA")
     cell_power = register(1063, valid=(0, 5000), unit="W")
